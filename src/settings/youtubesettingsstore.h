@@ -12,7 +12,7 @@ struct ShortsLockupViewModel;
 struct Video;
 }
 
-class YouTubeSettings : public QObject, public QtTubePlugin::SettingsStore
+class YouTubeSettingsStore : public QObject, public QtTubePlugin::SettingsStore
 {
     Q_OBJECT
     Q_PROPERTY(bool disablePlayerInfoPanels MEMBER disablePlayerInfoPanels NOTIFY disablePlayerInfoPanelsChanged)

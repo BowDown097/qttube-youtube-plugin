@@ -26,12 +26,13 @@ struct CredentialSet : QtTubePlugin::AuthUser
 
 struct YouTubeAuthRoutine : QtTubePlugin::WebAuthRoutine
 {
-    void onNewCookie(const QByteArray& name, const QByteArray& value) override;
-    void onNewHeader(const QByteArray& name, const QByteArray& value) override;
+    using QtTubePlugin::WebAuthRoutine::WebAuthRoutine;
+    bool onNewCookie(const QByteArray& name, const QByteArray& value) override;
+    bool onNewHeader(const QByteArray& name, const QByteArray& value) override;
     void start() override;
 };
 
-struct YouTubeAuth : QtTubePlugin::AuthStore<CredentialSet, YouTubeAuthRoutine>
+struct YouTubeAuthStore : QtTubePlugin::AuthStore<CredentialSet, YouTubeAuthRoutine>
 {
     void init() override;
     void save() override;

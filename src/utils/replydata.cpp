@@ -327,7 +327,6 @@ void getPlayerData(QtTubePlugin::VideoData& data, const InnertubeEndpoints::Play
 {
     data.isLiveContent = response.videoDetails.isLive || response.videoDetails.isUpcoming;
     data.titleText = response.videoDetails.title;
-    data.videoUrlPrefix = "https://www.youtube.com/watch?v=";
 }
 
 QtTubePlugin::BrowseData getSearchData(const InnertubeEndpoints::SearchResponse& response)

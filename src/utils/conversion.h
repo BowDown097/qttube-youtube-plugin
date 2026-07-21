@@ -24,7 +24,7 @@ QtTubePlugin::ChannelHeader convertChannelHeader(
 QtTubePlugin::Exception convertException(const InnertubeException& ex);
 QtTubePlugin::LiveChatItem convertLiveChatItem(const QJsonValue& item);
 QtTubePlugin::Notification convertNotification(const InnertubeObjects::Notification& notification);
-QtTubePlugin::RecommendedContinuationData convertRecommendedContinuationData(
+QtTubePlugin::RecommendedData convertRecommendedContinuationData(
     const InnertubeEndpoints::NextContinuationData& data);
 QtTubePlugin::Shelf<QtTubePlugin::Video> convertShelf(
     const InnertubeObjects::HomeRichShelf& hrShelf, bool useThumbnailFromData = true);

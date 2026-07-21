@@ -46,7 +46,6 @@ void getLockupMetadata(QtTubePlugin::Video& video, const InnertubeObjects::Locku
     {
         video.uploaderId = owner->id;
         video.uploaderText = owner->name;
-        video.uploaderUrlPrefix = "https://www.youtube.com/channel/";
         if (const InnertubeObjects::GenericThumbnail* recAvatar = owner->icon.recommendedQuality(QSize(205, 205)))
             video.uploaderAvatarUrl = recAvatar->url;
 
@@ -202,7 +201,6 @@ QtTubePlugin::Channel convertChannel(const InnertubeObjects::Channel& channel)
     QtTubePlugin::Channel result = {
         .channelId = channel.channelId,
         .channelName = channel.title.text,
-        .channelUrlPrefix = "https://www.youtube.com/channel/",
         .description = channel.descriptionSnippet.text
     };
 
@@ -235,8 +233,7 @@ QtTubePlugin::Channel convertChannel(
 
     QtTubePlugin::Channel result = {
         .channelId = owner.channelId(),
-        .channelName = owner.title.text,
-        .channelUrlPrefix = "https://www.youtube.com/channel/"
+        .channelName = owner.title.text
     };
 
     if (const InnertubeObjects::GenericThumbnail* recAvatar = owner.thumbnail.recommendedQuality(QSize(48, 48)))
@@ -453,7 +450,7 @@ QtTubePlugin::Notification convertNotification(const InnertubeObjects::Notificat
         // may extend this later, hence why it's its own block
         result.targetId = getCommentsFromInboxCommand["videoId"].toString();
         result.targetType = QtTubePlugin::Notification::TargetType::Video;
-        result.targetUrlPrefix = "https://www.youtube.com/watch?v=";
+        result.targetUrlTemplate = "https://www.youtube.com/watch?v=%1";
 
         // notification.videoThumbnail returns images with black bars, so we're going to use mqdefault instead
         result.thumbnailUrl = "https://i.ytimg.com/vi/" + result.targetId + "/mqdefault.jpg";
@@ -463,7 +460,7 @@ QtTubePlugin::Notification convertNotification(const InnertubeObjects::Notificat
     {
         result.targetId = watchEndpoint["videoId"].toString();
         result.targetType = QtTubePlugin::Notification::TargetType::Video;
-        result.targetUrlPrefix = "https://www.youtube.com/watch?v=";
+        result.targetUrlTemplate = "https://www.youtube.com/watch?v=%1";
 
         // notification.videoThumbnail returns images with black bars, so we're going to use mqdefault instead
         result.thumbnailUrl = "https://i.ytimg.com/vi/" + result.targetId + "/mqdefault.jpg";
@@ -472,11 +469,11 @@ QtTubePlugin::Notification convertNotification(const InnertubeObjects::Notificat
     return result;
 }
 
-QtTubePlugin::RecommendedContinuationData convertRecommendedContinuationData(
+QtTubePlugin::RecommendedData convertRecommendedContinuationData(
     const InnertubeEndpoints::NextContinuationData& data)
 {
     auto videos = data.feed | std::views::transform([](const auto& lockup) { return convertVideo(lockup, true); });
-    return QtTubePlugin::RecommendedContinuationData {
+    return QtTubePlugin::RecommendedData {
         .nextContinuation = data.continuationToken,
         .videos = QList(videos.begin(), videos.end())
     };
@@ -581,8 +578,9 @@ QtTubePlugin::SubscribeButton convertSubscribeButton(
             .unsubscribeText = subscribeButton.unsubscribeButtonText.text
         },
         .subscribed = subscribeButton.subscribed,
-        .subscribeData = subscribeButton.onSubscribeEndpoints[0]["subscribeEndpoint"],
-        .unsubscribeData = unsubscribeDialog["confirmButton"]["buttonRenderer"]["serviceEndpoint"]["unsubscribeEndpoint"]
+        .subscribeData = subscribeButton.onSubscribeEndpoints[0]["subscribeEndpoint"]["params"].toString(),
+        .unsubscribeData = unsubscribeDialog["confirmButton"]["buttonRenderer"]["serviceEndpoint"]
+                                            ["unsubscribeEndpoint"]["params"].toString()
     };
 
     if (result.localization.subscribeText.isEmpty())
@@ -714,8 +712,7 @@ QtTubePlugin::Video convertVideo(const InnertubeObjects::CompactVideo& compactVi
         .lengthText = compactVideo.lengthDisplay().text,
         .progressSecs = compactVideo.navigationEndpoint["watchEndpoint"]["startTimeSeconds"].toInt(),
         .title = QString(compactVideo.title.text).replace("\r\n", " "),
-        .videoId = compactVideo.videoId,
-        .videoUrlPrefix = "https://www.youtube.com/watch?v="
+        .videoId = compactVideo.videoId
     };
 
     QStringList metadataList;
@@ -729,7 +726,6 @@ QtTubePlugin::Video convertVideo(const InnertubeObjects::CompactVideo& compactVi
     {
         result.uploaderId = owner.id;
         result.uploaderText = owner.name;
-        result.uploaderUrlPrefix = "https://www.youtube.com/channel/";
         if (const InnertubeObjects::GenericThumbnail* recAvatar = owner.icon.recommendedQuality(QSize(205, 205)))
             result.uploaderAvatarUrl = recAvatar->url;
         for (const InnertubeObjects::MetadataBadge& badge : compactVideo.ownerBadges)
@@ -772,8 +768,7 @@ QtTubePlugin::Video convertVideo(
         .lengthText = lockup.lengthText(),
         .progressSecs = lockup.rendererContext["commandContext"]["onTap"]["innertubeCommand"]["watchEndpoint"]["startTimeSeconds"].toInt(),
         .title = QString(lockup.metadata.title).replace("\r\n", " "),
-        .videoId = lockup.contentId,
-        .videoUrlPrefix = "https://www.youtube.com/watch?v="
+        .videoId = lockup.contentId
     };
 
     result.thumbnailUrl = useThumbnailFromData && !lockup.contentImage.image.isEmpty()
@@ -793,8 +788,7 @@ QtTubePlugin::Video convertVideo(const InnertubeObjects::Reel& reel, bool useThu
         .lengthText = "SHORTS",
         .metadataText = reel.viewCountText.text,
         .title = QString(reel.headline).replace("\r\n", " "),
-        .videoId = reel.videoId,
-        .videoUrlPrefix = "https://www.youtube.com/shorts/"
+        .videoId = reel.videoId
     };
 
     result.thumbnailUrl = useThumbnailFromData && !reel.thumbnail.isEmpty()
@@ -811,8 +805,7 @@ QtTubePlugin::Video convertVideo(const InnertubeObjects::ShortsLockupViewModel& 
         .lengthText = "SHORTS",
         .metadataText = shortsLockup.secondaryText,
         .title = QString(shortsLockup.primaryText).replace("\r\n", " "),
-        .videoId = shortsLockup.videoId,
-        .videoUrlPrefix = "https://www.youtube.com/shorts/"
+        .videoId = shortsLockup.videoId
     };
 
     result.thumbnailUrl = useThumbnailFromData && !shortsLockup.thumbnailViewModel.image.isEmpty()
@@ -828,8 +821,7 @@ QtTubePlugin::Video convertVideo(const InnertubeObjects::Video& video, bool useT
         .lengthText = video.lengthDisplay().text,
         .progressSecs = video.navigationEndpoint["watchEndpoint"]["startTimeSeconds"].toInt(),
         .title = QString(video.title.text).replace("\r\n", " "),
-        .videoId = video.videoId,
-        .videoUrlPrefix = "https://www.youtube.com/watch?v="
+        .videoId = video.videoId
     };
 
     QStringList metadataList;
@@ -843,7 +835,6 @@ QtTubePlugin::Video convertVideo(const InnertubeObjects::Video& video, bool useT
     {
         result.uploaderId = ownerId;
         result.uploaderText = video.ownerText.text;
-        result.uploaderUrlPrefix = "https://www.youtube.com/channel/";
         if (const InnertubeObjects::GenericThumbnail* recAvatar = video.channelThumbnailSupportedRenderers.thumbnail.recommendedQuality(QSize(205, 205)))
             result.uploaderAvatarUrl = recAvatar->url;
         for (const InnertubeObjects::MetadataBadge& badge : video.ownerBadges)
@@ -865,8 +856,7 @@ QtTubePlugin::Video convertVideo(const InnertubeObjects::VideoDisplayButtonGroup
     QtTubePlugin::Video result = {
         .metadataText = video.badge.label,
         .title = QString(video.title.text).replace("\r\n", " "),
-        .videoId = video.videoId,
-        .videoUrlPrefix = "https://www.youtube.com/watch?v="
+        .videoId = video.videoId
     };
 
     if (video.channelEndpoint.isObject())

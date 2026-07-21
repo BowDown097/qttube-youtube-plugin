@@ -1,10 +1,10 @@
-#include "youtubesettings.h"
+#include "youtubesettingsstore.h"
 #include "youtubesettingsform.h"
 #include <innertube/objects/video/compactvideo.h>
 #include <innertube/objects/video/video.h>
 #include <innertube/objects/viewmodels/lockupviewmodel.h>
 
-void YouTubeSettings::init()
+void YouTubeSettingsStore::init()
 {
     QSettings settings(configPath(), QSettings::IniFormat);
 
@@ -29,7 +29,7 @@ void YouTubeSettings::init()
     readIntoList(settings, sponsorBlockCategories, "sponsorBlock/categories", "name");
 }
 
-void YouTubeSettings::save()
+void YouTubeSettingsStore::save()
 {
     QSettings settings(configPath(), QSettings::IniFormat);
 
@@ -54,43 +54,43 @@ void YouTubeSettings::save()
     writeList(settings, sponsorBlockCategories, "sponsorBlock/categories", "name");
 }
 
-QtTubePlugin::SettingsWindow* YouTubeSettings::window()
+QtTubePlugin::SettingsWindow* YouTubeSettingsStore::window()
 {
     return new YouTubeSettingsForm;
 }
 
-bool YouTubeSettings::channelIsFiltered(const QString& id) const
+bool YouTubeSettingsStore::channelIsFiltered(const QString& id) const
 {
     return !id.isEmpty() && std::ranges::any_of(filteredChannels, [&id](const QString& c) { return c.startsWith(id); });
 }
 
-bool YouTubeSettings::videoIsFiltered(const InnertubeObjects::AdSlot& adSlot) const
+bool YouTubeSettingsStore::videoIsFiltered(const InnertubeObjects::AdSlot& adSlot) const
 {
     return blockAds;
 }
 
-bool YouTubeSettings::videoIsFiltered(const InnertubeObjects::CompactVideo& compactVideo) const
+bool YouTubeSettingsStore::videoIsFiltered(const InnertubeObjects::CompactVideo& compactVideo) const
 {
     return channelIsFiltered(compactVideo.owner().id) || (hideStreams && compactVideo.isLive());
 }
 
-bool YouTubeSettings::videoIsFiltered(const InnertubeObjects::LockupViewModel& lockup) const
+bool YouTubeSettingsStore::videoIsFiltered(const InnertubeObjects::LockupViewModel& lockup) const
 {
     std::optional<InnertubeObjects::BasicChannel> owner = lockup.owner();
     return (owner && channelIsFiltered(owner->id)) || (hideStreams && lockup.isLive());
 }
 
-bool YouTubeSettings::videoIsFiltered(const InnertubeObjects::Reel& reel) const
+bool YouTubeSettingsStore::videoIsFiltered(const InnertubeObjects::Reel& reel) const
 {
     return hideShorts;
 }
 
-bool YouTubeSettings::videoIsFiltered(const InnertubeObjects::ShortsLockupViewModel& shortsLockup) const
+bool YouTubeSettingsStore::videoIsFiltered(const InnertubeObjects::ShortsLockupViewModel& shortsLockup) const
 {
     return hideShorts;
 }
 
-bool YouTubeSettings::videoIsFiltered(const InnertubeObjects::Video& video) const
+bool YouTubeSettingsStore::videoIsFiltered(const InnertubeObjects::Video& video) const
 {
     return channelIsFiltered(video.ownerId()) || (hideShorts && video.isReel()) || (hideStreams && video.isLive());
 }

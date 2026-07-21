@@ -1,8 +1,8 @@
-#include "youtubeauth.h"
+#include "youtubeauthstore.h"
 #include <innertube.h>
 #include <protobuf/protobufcompiler.h>
 
-void YouTubeAuthRoutine::onNewCookie(const QByteArray& name, const QByteArray& value)
+bool YouTubeAuthRoutine::onNewCookie(const QByteArray& name, const QByteArray& value)
 {
     InnertubeAuthStore* authStore = InnerTube::instance()->authStore();
     if (name == "APISID")
@@ -15,12 +15,14 @@ void YouTubeAuthRoutine::onNewCookie(const QByteArray& name, const QByteArray& v
         authStore->sid = value;
     else if (name == "SSID")
         authStore->ssid = value;
+    return true;
 }
 
-void YouTubeAuthRoutine::onNewHeader(const QByteArray& name, const QByteArray& value)
+bool YouTubeAuthRoutine::onNewHeader(const QByteArray& name, const QByteArray& value)
 {
     // should only be getting visitor id
     InnerTube::instance()->context()->client.visitorData = InnerTube::instance()->authStore()->visitorInfo = value;
+    return true;
 }
 
 void YouTubeAuthRoutine::start()
@@ -37,10 +39,10 @@ void YouTubeAuthRoutine::start()
     QtTubePlugin::WebAuthRoutine::start();
 }
 
-CredentialSet YouTubeAuth::createUser(const QtTubePlugin::InitialAccountData& data, const YouTubeAuthRoutine* routine)
+CredentialSet YouTubeAuthStore::createUser(const QtTubePlugin::InitialAccountData& data, const YouTubeAuthRoutine* routine)
 {
-    QHash<QByteArray, QByteArray> cookies = routine->searchCookies();
-    const QHash<QByteArray, QByteArray>& headers = routine->searchHeaders();
+    std::unordered_map<QByteArray, QByteArray> cookies = routine->searchCookies();
+    const std::unordered_map<QByteArray, QByteArray>& headers = routine->searchHeaders();
 
     return CredentialSet(
         true,
@@ -48,16 +50,16 @@ CredentialSet YouTubeAuth::createUser(const QtTubePlugin::InitialAccountData& da
         data.channelId,
         data.displayName,
         data.handle,
-        cookies["APISID"],
-        cookies["HSID"],
-        cookies["SAPISID"],
-        cookies["SID"],
-        cookies["SSID"],
-        headers["X-Goog-Visitor-Id"]
+        cookies.at("APISID"),
+        cookies.at("HSID"),
+        cookies.at("SAPISID"),
+        cookies.at("SID"),
+        cookies.at("SSID"),
+        headers.at("X-Goog-Visitor-Id")
     );
 }
 
-void YouTubeAuth::init()
+void YouTubeAuthStore::init()
 {
     QSettings settings(configPath(), QSettings::IniFormat);
     const QStringList childGroups = settings.childGroups();
@@ -82,7 +84,7 @@ void YouTubeAuth::init()
     }
 }
 
-void YouTubeAuth::populateAuthStore(const CredentialSet& credSet)
+void YouTubeAuthStore::populateAuthStore(const CredentialSet& credSet)
 {
     InnertubeAuthStore* authStore = InnerTube::instance()->authStore();
     authStore->apisid = credSet.apisid;
@@ -94,19 +96,18 @@ void YouTubeAuth::populateAuthStore(const CredentialSet& credSet)
     InnerTube::instance()->context()->client.visitorData = ProtobufCompiler::padded(credSet.visitorInfo);
 }
 
-void YouTubeAuth::restoreFromActive()
+void YouTubeAuthStore::restoreFromActive()
 {
     if (CredentialSet* active = activeLogin())
         populateAuthStore(*active);
 }
 
-void YouTubeAuth::save()
+void YouTubeAuthStore::save()
 {
-    if (isEmpty())
-        return;
-
     QSettings settings(configPath(), QSettings::IniFormat);
-    for (const CredentialSet* credSet : credentials())
+    const QList<CredentialSet*> credSets = credentials();
+
+    for (const CredentialSet* credSet : credSets)
     {
         settings.beginGroup(credSet->id);
         settings.setValue("active", credSet->active);
@@ -123,7 +124,7 @@ void YouTubeAuth::save()
     }
 }
 
-void YouTubeAuth::unauthenticate()
+void YouTubeAuthStore::unauthenticate()
 {
     InnerTube::instance()->unauthenticate();
 }

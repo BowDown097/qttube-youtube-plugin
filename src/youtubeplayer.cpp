@@ -39,14 +39,6 @@ bool PlayerInterceptor::isTrackingUrl(const QUrl& url)
            url.path() == "/ptracking" || url.toString().contains("play.google.com/log");
 }
 
-QString getFileContents(const QString& path)
-{
-    if (QFile file(path); file.open(QFile::ReadOnly))
-        return file.readAll();
-    else
-        return QString();
-}
-
 YouTubePlayer::YouTubePlayer(QtTubePlugin::PlayerSettings* settings, QWidget* parent)
     : QtTubePlugin::WebPlayer(settings, parent), m_interceptor(new PlayerInterceptor(this))
 {

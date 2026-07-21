@@ -16,14 +16,15 @@ set_target_properties(qttube-youtube-plugin PROPERTIES
 target_sources(qttube-youtube-plugin
     PRIVATE
         res/resources.qrc
-        src/youtubeauth.cpp
+        src/youtubeauthstore.cpp
         src/youtubeplayer.cpp
         src/youtubeplugin.cpp
+        src/youtubeproviders.cpp
         src/settings/channelfiltertable.cpp
         src/settings/channelfiltertable.ui
-        src/settings/youtubesettings.cpp
         src/settings/youtubesettingsform.cpp
         src/settings/youtubesettingsform.ui
+        src/settings/youtubesettingsstore.cpp
         src/settings/data-wizards/basicinfopage.cpp
         src/settings/data-wizards/datawizard.cpp
         src/settings/data-wizards/entityselecttablemodel.cpp
@@ -44,12 +45,13 @@ target_sources(qttube-youtube-plugin
         src/utils/tubeutils.cpp
     PUBLIC
         FILE_SET HEADERS FILES
-            src/youtubeauth.h
+            src/youtubeauthstore.h
             src/youtubeplayer.h
             src/youtubeplugin.h
+            src/youtubeproviders.h
             src/settings/channelfiltertable.h
-            src/settings/youtubesettings.h
             src/settings/youtubesettingsform.h
+            src/settings/youtubesettingsstore.h
             src/settings/data-wizards/basicinfopage.h
             src/settings/data-wizards/conclusionpage.h
             src/settings/data-wizards/datawizard.h
@@ -79,11 +81,8 @@ if(ICU_FOUND)
     target_link_libraries(qttube-youtube-plugin PRIVATE ${ICU_LIBRARIES})
 endif()
 
-option(ENABLE_WEB_COMPONENTS "" ON)
-
 add_subdirectory(deps/innertube-qt)
 add_subdirectory(deps/interface)
 
 target_include_directories(qttube-youtube-plugin PRIVATE src)
 target_link_libraries(qttube-youtube-plugin PRIVATE innertube-qt Qt::Sql QtTube::PluginInterface)
-
