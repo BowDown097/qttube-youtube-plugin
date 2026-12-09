@@ -158,8 +158,6 @@ void YouTubeSettingsForm::saveSettings()
 
     g_settings->save();
     g_settings->init();
-
-    QMessageBox::information(this, "Saved!", "Settings saved successfully.");
 }
 
 void YouTubeSettingsForm::showChannelFilterTable()

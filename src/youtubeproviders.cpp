@@ -82,7 +82,8 @@ QtTubePlugin::AccountReply* YouTubeAuthProvider::getActiveAccount()
 
 QtTubePlugin::AuthStoreBase* YouTubeAuthProvider::getAuthStore()
 {
-    QTTUBE_GETAUTHSTORE_IMPL(YouTubeAuthStore)
+    static auto p = QtTubePlugin::AuthStoreBase::create<YouTubeAuthStore>(PLUGIN_NAME);
+    return p.get();
 }
 
 QtTubePlugin::ChannelReply* YouTubeChannelProvider::getChannel(
@@ -456,7 +457,8 @@ QtTubePlugin::ResolveUrlReply* YouTubeSearchProvider::resolveUrlOrID(const QStri
 
 QtTubePlugin::SettingsStore* YouTubeSettingsProvider::getSettingsStore()
 {
-    QTTUBE_GETSETTINGSSTORE_IMPL(YouTubeSettingsStore)
+    static auto p = QtTubePlugin::SettingsStore::create<YouTubeSettingsStore>(PLUGIN_NAME);
+    return p.get();
 }
 
 QtTubePlugin::BrowseReply* YouTubeSubFeedProvider::getSubFeed(const std::any& continuationData)
