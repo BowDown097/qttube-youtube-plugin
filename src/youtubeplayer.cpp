@@ -34,9 +34,11 @@ void PlayerInterceptor::interceptRequest(QWebEngineUrlRequestInfo& info)
 
 bool PlayerInterceptor::isTrackingUrl(const QUrl& url)
 {
-    return url.host().contains("doubleclick.net") || url.host() == "jnn-pa.googleapis.com" ||
-           url.path() == "/youtubei/v1/log_event" || url.path() == "/api/stats/qoe" ||
-           url.path() == "/ptracking" || url.toString().contains("play.google.com/log");
+    return url.host().contains("doubleclick.net") ||
+           url.path() == "/youtubei/v1/log_event" ||
+           url.path() == "/api/stats/qoe" ||
+           url.path() == "/ptracking" ||
+           url.toString().contains("play.google.com/log");
 }
 
 YouTubePlayer::YouTubePlayer(QtTubePlugin::PlayerSettings* settings, QWidget* parent)

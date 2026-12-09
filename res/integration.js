@@ -1,5 +1,4 @@
 // h264ify
-const params = new URLSearchParams(document.location.search);
 if (params.get("h264Only") === "1")
     h264ify();
 
@@ -8,10 +7,6 @@ waitForElement("#movie_player").then(function(p) {
     p.playVideo();
     p.seekTo(params.get("t"));
 });
-
-// adblock
-if (params.get("adblock") === "1")
-    createAdblockInterceptor();
 
 // apply settings
 new QWebChannel(qt.webChannelTransport, async function(channel) {
