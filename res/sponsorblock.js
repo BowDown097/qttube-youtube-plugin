@@ -15,7 +15,8 @@ let segments = new Array();
 
 async function sponsorBlock(categories) {
     const videoId = document.location.pathname.replace("/embed/", "");
-    const sponsorResp = await fetch(`https://sponsor.ajay.app/api/skipSegments?videoID=${videoId}&categories=${JSON.stringify(categories)}`);
+    const sponsorResp = await fetch(
+        `https://sponsor.ajay.app/api/skipSegments?videoID=${videoId}&categories=${JSON.stringify(categories)}`);
     if (!sponsorResp.ok)
         return;
 
